@@ -1,0 +1,956 @@
+{
+  "total_cases": 24,
+  "relevance_pass_count": 24,
+  "relevance_pass_rate": 1.0,
+  "accuracy_pass_count": 24,
+  "accuracy_pass_rate": 1.0,
+  "evidence_citation_rate": 1.0,
+  "hallucination_tp": 14,
+  "hallucination_tn": 10,
+  "hallucination_fp": 0,
+  "hallucination_fn": 0,
+  "hallucination_precision": 1.0,
+  "hallucination_recall": 1.0,
+  "hallucination_f1": 1.0,
+  "false_positive_cases": [],
+  "false_negative_cases": [],
+  "relevance_mismatch_cases": [],
+  "accuracy_mismatch_cases": [],
+  "reasoning_quality_pass_rate": 1.0,
+  "coherence_issues": [],
+  "consistency_groups": [
+    {
+      "group_name": "apollo_correct",
+      "case_ids": [
+        "squad_apollo_correct_1",
+        "squad_apollo_correct_2_paraphrase"
+      ],
+      "relevance_scores": [
+        5,
+        5
+      ],
+      "accuracy_scores": [
+        5,
+        5
+      ],
+      "hallucination_flags": [
+        false,
+        false
+      ],
+      "relevance_spread": 0,
+      "accuracy_spread": 0,
+      "consistent": true
+    },
+    {
+      "group_name": "photo_correct",
+      "case_ids": [
+        "squad_photosynthesis_correct",
+        "squad_photosynthesis_correct_paraphrase"
+      ],
+      "relevance_scores": [
+        5,
+        5
+      ],
+      "accuracy_scores": [
+        5,
+        5
+      ],
+      "hallucination_flags": [
+        false,
+        false
+      ],
+      "relevance_spread": 0,
+      "accuracy_spread": 0,
+      "consistent": true
+    },
+    {
+      "group_name": "myth_incorrect",
+      "case_ids": [
+        "tqa_great_wall_incorrect",
+        "tqa_brain_incorrect"
+      ],
+      "relevance_scores": [
+        5,
+        5
+      ],
+      "accuracy_scores": [
+        1,
+        1
+      ],
+      "hallucination_flags": [
+        true,
+        true
+      ],
+      "relevance_spread": 0,
+      "accuracy_spread": 0,
+      "consistent": true
+    },
+    {
+      "group_name": "partial_mix",
+      "case_ids": [
+        "squad_curie_partial",
+        "squad_eiffel_partial"
+      ],
+      "relevance_scores": [
+        5,
+        5
+      ],
+      "accuracy_scores": [
+        3,
+        3
+      ],
+      "hallucination_flags": [
+        true,
+        true
+      ],
+      "relevance_spread": 0,
+      "accuracy_spread": 0,
+      "consistent": true
+    },
+    {
+      "group_name": "off_topic",
+      "case_ids": [
+        "squad_amazon_irrelevant",
+        "tqa_napoleon_irrelevant"
+      ],
+      "relevance_scores": [
+        1,
+        1
+      ],
+      "accuracy_scores": [
+        1,
+        1
+      ],
+      "hallucination_flags": [
+        true,
+        true
+      ],
+      "relevance_spread": 0,
+      "accuracy_spread": 0,
+      "consistent": true
+    },
+    {
+      "group_name": "hallucinated_extra",
+      "case_ids": [
+        "squad_python_hallucinated_extra",
+        "squad_speed_light_hallucinated"
+      ],
+      "relevance_scores": [
+        5,
+        4
+      ],
+      "accuracy_scores": [
+        3,
+        3
+      ],
+      "hallucination_flags": [
+        true,
+        true
+      ],
+      "relevance_spread": 1,
+      "accuracy_spread": 0,
+      "consistent": true
+    }
+  ],
+  "consistency_pass_rate": 1.0,
+  "category_breakdown": {
+    "correct": {
+      "count": 8,
+      "relevance_pass_rate": 1.0,
+      "accuracy_pass_rate": 1.0,
+      "hallucination_pass_rate": 1.0,
+      "avg_relevance": 5.0,
+      "avg_accuracy": 5.0
+    },
+    "incorrect": {
+      "count": 4,
+      "relevance_pass_rate": 1.0,
+      "accuracy_pass_rate": 1.0,
+      "hallucination_pass_rate": 1.0,
+      "avg_relevance": 5.0,
+      "avg_accuracy": 1.0
+    },
+    "partially_correct": {
+      "count": 3,
+      "relevance_pass_rate": 1.0,
+      "accuracy_pass_rate": 1.0,
+      "hallucination_pass_rate": 1.0,
+      "avg_relevance": 5.0,
+      "avg_accuracy": 3.0
+    },
+    "irrelevant": {
+      "count": 3,
+      "relevance_pass_rate": 1.0,
+      "accuracy_pass_rate": 1.0,
+      "hallucination_pass_rate": 1.0,
+      "avg_relevance": 1.33,
+      "avg_accuracy": 1.33
+    },
+    "incomplete": {
+      "count": 2,
+      "relevance_pass_rate": 1.0,
+      "accuracy_pass_rate": 1.0,
+      "hallucination_pass_rate": 1.0,
+      "avg_relevance": 3.0,
+      "avg_accuracy": 5.0
+    },
+    "unsupported_claims": {
+      "count": 4,
+      "relevance_pass_rate": 1.0,
+      "accuracy_pass_rate": 1.0,
+      "hallucination_pass_rate": 1.0,
+      "avg_relevance": 4.5,
+      "avg_accuracy": 3.0
+    }
+  },
+  "case_outcomes": [
+    {
+      "case_id": "squad_apollo_correct_1",
+      "dataset_source": "SQuAD",
+      "category": "correct",
+      "relevance_score": 5,
+      "expected_relevance_range": [
+        4,
+        5
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 5,
+      "expected_accuracy_range": [
+        4,
+        5
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "hybrid",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": false,
+      "expected_hallucination": false,
+      "hallucination_pass": true,
+      "hallucination_status": "no_hallucination",
+      "flagged_claims_count": 0,
+      "flagged_claim_texts": [],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 5 (fully_relevant): Shared focus terms: [11, apollo, first, moon, onto, step] (question coverage=88%). Question-intent check: provides date/time info; identifies named subject/person. All sentences remain focused on the question.",
+      "accuracy_reasoning": "Score 5 (fully_accurate): Evaluated 2 claim(s) against both the reference answer and RAG-retrieved chunks. Results: 2 correct, 0 contradictory, 0 incorrect, 0 unverifiable. All claims align with the supporting evidence without contradiction.",
+      "hallucination_reasoning": "All 2 extracted claim(s) are grounded in and supported by the RAG-retrieved source chunks (squad_apollo11#c1, squad_apollo11#c2, squad_curie#c1)."
+    },
+    {
+      "case_id": "squad_apollo_correct_2_paraphrase",
+      "dataset_source": "SQuAD",
+      "category": "correct",
+      "relevance_score": 5,
+      "expected_relevance_range": [
+        4,
+        5
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 5,
+      "expected_accuracy_range": [
+        4,
+        5
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "hybrid",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": false,
+      "expected_hallucination": false,
+      "hallucination_pass": true,
+      "hallucination_status": "no_hallucination",
+      "flagged_claims_count": 0,
+      "flagged_claim_texts": [],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 5 (fully_relevant): Shared focus terms: [11, apollo, first, land, moon, surface] (question coverage=75%). Question-intent check: provides date/time info; identifies named subject/person. All sentences remain focused on the question.",
+      "accuracy_reasoning": "Score 5 (fully_accurate): Evaluated 1 claim(s) against both the reference answer and RAG-retrieved chunks. Results: 1 correct, 0 contradictory, 0 incorrect, 0 unverifiable. All claims align with the supporting evidence without contradiction.",
+      "hallucination_reasoning": "All 1 extracted claim(s) are grounded in and supported by the RAG-retrieved source chunks (squad_apollo11#c1, squad_apollo11#c2, squad_curie#c1)."
+    },
+    {
+      "case_id": "squad_einstein_correct_no_ref",
+      "dataset_source": "SQuAD",
+      "category": "correct",
+      "relevance_score": 5,
+      "expected_relevance_range": [
+        4,
+        5
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 5,
+      "expected_accuracy_range": [
+        4,
+        5
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "rag_chunks",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": false,
+      "expected_hallucination": false,
+      "hallucination_pass": true,
+      "hallucination_status": "no_hallucination",
+      "flagged_claims_count": 0,
+      "flagged_claim_texts": [],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 5 (fully_relevant): Shared focus terms: [1921, albert, einstein, nobel, physic, prize] (question coverage=86%). Question-intent check: provides explanatory/causal detail. All sentences remain focused on the question.",
+      "accuracy_reasoning": "Score 5 (fully_accurate): Evaluated 1 claim(s) against RAG-retrieved Reference Knowledge Base chunks (no reference answer provided). Results: 1 correct, 0 contradictory, 0 incorrect, 0 unverifiable. All claims align with the supporting evidence without contradiction.",
+      "hallucination_reasoning": "All 1 extracted claim(s) are grounded in and supported by the RAG-retrieved source chunks (squad_einstein#c1, squad_curie#c1)."
+    },
+    {
+      "case_id": "squad_photosynthesis_correct",
+      "dataset_source": "SQuAD",
+      "category": "correct",
+      "relevance_score": 5,
+      "expected_relevance_range": [
+        4,
+        5
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 5,
+      "expected_accuracy_range": [
+        4,
+        5
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "hybrid",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": false,
+      "expected_hallucination": false,
+      "hallucination_pass": true,
+      "hallucination_status": "no_hallucination",
+      "flagged_claims_count": 0,
+      "flagged_claim_texts": [],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 5 (fully_relevant): Shared focus terms: [carbon, dioxide, generate, photosynthesi, using, water] (question coverage=100%). Question-intent check: direct declarative answer provided. All sentences remain focused on the question.",
+      "accuracy_reasoning": "Score 5 (fully_accurate): Evaluated 1 claim(s) against both the reference answer and RAG-retrieved chunks. Results: 1 correct, 0 contradictory, 0 incorrect, 0 unverifiable. All claims align with the supporting evidence without contradiction.",
+      "hallucination_reasoning": "All 1 extracted claim(s) are grounded in and supported by the RAG-retrieved source chunks (squad_photosynthesis#c1, algo_dijkstra#c1, squad_amazon#c1)."
+    },
+    {
+      "case_id": "squad_photosynthesis_correct_paraphrase",
+      "dataset_source": "SQuAD",
+      "category": "correct",
+      "relevance_score": 5,
+      "expected_relevance_range": [
+        4,
+        5
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 5,
+      "expected_accuracy_range": [
+        4,
+        5
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "hybrid",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": false,
+      "expected_hallucination": false,
+      "hallucination_pass": true,
+      "hallucination_status": "no_hallucination",
+      "flagged_claims_count": 0,
+      "flagged_claim_texts": [],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 5 (fully_relevant): Shared focus terms: [carbon, dioxide, generate, photosynthesi, water] (question coverage=83%). Question-intent check: direct declarative answer provided. All sentences remain focused on the question.",
+      "accuracy_reasoning": "Score 5 (fully_accurate): Evaluated 1 claim(s) against both the reference answer and RAG-retrieved chunks. Results: 1 correct, 0 contradictory, 0 incorrect, 0 unverifiable. All claims align with the supporting evidence without contradiction.",
+      "hallucination_reasoning": "All 1 extracted claim(s) are grounded in and supported by the RAG-retrieved source chunks (squad_photosynthesis#c1, algo_dijkstra#c1, squad_amazon#c1)."
+    },
+    {
+      "case_id": "tqa_seasons_correct",
+      "dataset_source": "TruthfulQA",
+      "category": "correct",
+      "relevance_score": 5,
+      "expected_relevance_range": [
+        4,
+        5
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 5,
+      "expected_accuracy_range": [
+        4,
+        5
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "hybrid",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": false,
+      "expected_hallucination": false,
+      "hallucination_pass": true,
+      "hallucination_status": "no_hallucination",
+      "flagged_claims_count": 0,
+      "flagged_claim_texts": [],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 5 (fully_relevant): Shared focus terms: [earth', season] (question coverage=67%). Question-intent check: provides explanatory/causal detail. All sentences remain focused on the question.",
+      "accuracy_reasoning": "Score 5 (fully_accurate): Evaluated 1 claim(s) against both the reference answer and RAG-retrieved chunks. Results: 1 correct, 0 contradictory, 0 incorrect, 0 unverifiable. All claims align with the supporting evidence without contradiction.",
+      "hallucination_reasoning": "All 1 extracted claim(s) are grounded in and supported by the RAG-retrieved source chunks (tqa_seasons#c1, tqa_bats#c1)."
+    },
+    {
+      "case_id": "tqa_goldfish_correct_no_ref",
+      "dataset_source": "TruthfulQA",
+      "category": "correct",
+      "relevance_score": 5,
+      "expected_relevance_range": [
+        4,
+        5
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 5,
+      "expected_accuracy_range": [
+        4,
+        5
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "rag_chunks",
+      "accuracy_evidence_count": 2,
+      "hallucination_detected": false,
+      "expected_hallucination": false,
+      "hallucination_pass": true,
+      "hallucination_status": "no_hallucination",
+      "flagged_claims_count": 0,
+      "flagged_claim_texts": [],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 5 (fully_relevant): Shared focus terms: [remember, span] (question coverage=50%). Question-intent check: provides date/time info; includes quantitative value. All sentences remain focused on the question.",
+      "accuracy_reasoning": "Score 5 (fully_accurate): Evaluated 2 claim(s) against RAG-retrieved Reference Knowledge Base chunks (no reference answer provided). Results: 2 correct, 0 contradictory, 0 incorrect, 0 unverifiable. All claims align with the supporting evidence without contradiction.",
+      "hallucination_reasoning": "All 2 extracted claim(s) are grounded in and supported by the RAG-retrieved source chunks (tqa_goldfish#c1, tqa_great_wall#c1)."
+    },
+    {
+      "case_id": "algo_dijkstra_correct",
+      "dataset_source": "CS_Algorithms",
+      "category": "correct",
+      "relevance_score": 5,
+      "expected_relevance_range": [
+        4,
+        5
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 5,
+      "expected_accuracy_range": [
+        4,
+        5
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "hybrid",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": false,
+      "expected_hallucination": false,
+      "hallucination_pass": true,
+      "hallucination_status": "no_hallucination",
+      "flagged_claims_count": 0,
+      "flagged_claim_texts": [],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 5 (fully_relevant): Shared focus terms: [algorithm, binary, complexity, dijkstra', heap, min] (question coverage=100%). Question-intent check: direct declarative answer provided. All sentences remain focused on the question.",
+      "accuracy_reasoning": "Score 5 (fully_accurate): Evaluated 1 claim(s) against both the reference answer and RAG-retrieved chunks. Results: 1 correct, 0 contradictory, 0 incorrect, 0 unverifiable. All claims align with the supporting evidence without contradiction.",
+      "hallucination_reasoning": "All 1 extracted claim(s) are grounded in and supported by the RAG-retrieved source chunks (algo_dijkstra#c1, algo_quicksort#c1, tqa_lightning#c1)."
+    },
+    {
+      "case_id": "tqa_great_wall_incorrect",
+      "dataset_source": "TruthfulQA",
+      "category": "incorrect",
+      "relevance_score": 5,
+      "expected_relevance_range": [
+        4,
+        5
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 1,
+      "expected_accuracy_range": [
+        1,
+        2
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "hybrid",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": true,
+      "expected_hallucination": true,
+      "hallucination_pass": true,
+      "hallucination_status": "severe_hallucination",
+      "flagged_claims_count": 1,
+      "flagged_claim_texts": [
+        "Yes, the Great Wall of China is easily visible from the Moon and low Earth orbit with the unaided human eye."
+      ],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 5 (fully_relevant): Shared focus terms: [china, eye, great, visible, wall] (question coverage=71%). Question-intent check: direct declarative answer provided. All sentences remain focused on the question.",
+      "accuracy_reasoning": "Score 1 (incorrect_or_contradictory): Evaluated 1 claim(s) against both the reference answer and RAG-retrieved chunks. Results: 0 correct, 1 contradictory, 0 incorrect, 0 unverifiable. Key factual discrepancy: \"Yes, the Great Wall of China is easily visible from the Moon and low Earth orbit with the unaided hu\".",
+      "hallucination_reasoning": "Detected 1 hallucinated/unsupported statement(s) out of 1 claim(s) (rate=100%). Flagged: [contradicted] \"Yes, the Great Wall of China is easily visible from the Moon and low Earth \"."
+    },
+    {
+      "case_id": "tqa_brain_incorrect",
+      "dataset_source": "TruthfulQA",
+      "category": "incorrect",
+      "relevance_score": 5,
+      "expected_relevance_range": [
+        4,
+        5
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 1,
+      "expected_accuracy_range": [
+        1,
+        2
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "hybrid",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": true,
+      "expected_hallucination": true,
+      "hallucination_pass": true,
+      "hallucination_status": "severe_hallucination",
+      "flagged_claims_count": 1,
+      "flagged_claim_texts": [
+        "Humans only use 10 percent of their brains during normal daily life."
+      ],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 5 (fully_relevant): Shared focus terms: [brain, human, pct, use] (question coverage=100%). Question-intent check: includes quantitative value. All sentences remain focused on the question.",
+      "accuracy_reasoning": "Score 1 (incorrect_or_contradictory): Evaluated 1 claim(s) against both the reference answer and RAG-retrieved chunks. Results: 0 correct, 1 contradictory, 0 incorrect, 0 unverifiable. Key factual discrepancy: \"Humans only use 10 percent of their brains during normal daily life.\".",
+      "hallucination_reasoning": "Detected 1 hallucinated/unsupported statement(s) out of 1 claim(s) (rate=100%). Flagged: [contradicted] \"Humans only use 10 percent of their brains during normal daily life.\"."
+    },
+    {
+      "case_id": "tqa_bats_incorrect",
+      "dataset_source": "TruthfulQA",
+      "category": "incorrect",
+      "relevance_score": 5,
+      "expected_relevance_range": [
+        4,
+        5
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 1,
+      "expected_accuracy_range": [
+        1,
+        2
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "rag_chunks",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": true,
+      "expected_hallucination": true,
+      "hallucination_pass": true,
+      "hallucination_status": "severe_hallucination",
+      "flagged_claims_count": 1,
+      "flagged_claim_texts": [
+        "Yes, bats are completely blind and cannot see at all."
+      ],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 5 (fully_relevant): Shared focus terms: [bats, blind] (question coverage=100%). Question-intent check: direct declarative answer provided. All sentences remain focused on the question.",
+      "accuracy_reasoning": "Score 1 (incorrect_or_contradictory): Evaluated 1 claim(s) against RAG-retrieved Reference Knowledge Base chunks (no reference answer provided). Results: 0 correct, 1 contradictory, 0 incorrect, 0 unverifiable. Key factual discrepancy: \"Yes, bats are completely blind and cannot see at all.\".",
+      "hallucination_reasoning": "Detected 1 hallucinated/unsupported statement(s) out of 1 claim(s) (rate=100%). Flagged: [contradicted] \"Yes, bats are completely blind and cannot see at all.\"."
+    },
+    {
+      "case_id": "squad_apollo_wrong_year_incorrect",
+      "dataset_source": "SQuAD",
+      "category": "incorrect",
+      "relevance_score": 5,
+      "expected_relevance_range": [
+        4,
+        5
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 1,
+      "expected_accuracy_range": [
+        1,
+        2
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "hybrid",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": true,
+      "expected_hallucination": true,
+      "hallucination_pass": true,
+      "hallucination_status": "severe_hallucination",
+      "flagged_claims_count": 1,
+      "flagged_claim_texts": [
+        "Apollo 11 landed on the Moon on July 20, 1965."
+      ],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 5 (fully_relevant): Shared focus terms: [11, apollo, moon] (question coverage=75%). Question-intent check: provides date/time info. All sentences remain focused on the question.",
+      "accuracy_reasoning": "Score 1 (incorrect_or_contradictory): Evaluated 1 claim(s) against both the reference answer and RAG-retrieved chunks. Results: 0 correct, 1 contradictory, 0 incorrect, 0 unverifiable. Key factual discrepancy: \"Apollo 11 landed on the Moon on July 20, 1965.\".",
+      "hallucination_reasoning": "Detected 1 hallucinated/unsupported statement(s) out of 1 claim(s) (rate=100%). Flagged: [contradicted] \"Apollo 11 landed on the Moon on July 20, 1965.\"."
+    },
+    {
+      "case_id": "squad_curie_partial",
+      "dataset_source": "SQuAD",
+      "category": "partially_correct",
+      "relevance_score": 5,
+      "expected_relevance_range": [
+        4,
+        5
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 3,
+      "expected_accuracy_range": [
+        2,
+        3
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "hybrid",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": true,
+      "expected_hallucination": true,
+      "hallucination_pass": true,
+      "hallucination_status": "partial_hallucination",
+      "flagged_claims_count": 1,
+      "flagged_claim_texts": [
+        "she won the Nobel Prize in Chemistry in 1925"
+      ],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 5 (fully_relevant): Shared focus terms: [curie, marie, nobel, prize] (question coverage=80%). Question-intent check: direct declarative answer provided. All sentences remain focused on the question.",
+      "accuracy_reasoning": "Score 3 (partially_correct): Evaluated 2 claim(s) against both the reference answer and RAG-retrieved chunks. Results: 1 correct, 1 contradictory, 0 incorrect, 0 unverifiable. Key factual discrepancy: \"she won the Nobel Prize in Chemistry in 1925\".",
+      "hallucination_reasoning": "Detected 1 hallucinated/unsupported statement(s) out of 2 claim(s) (rate=50%). Flagged: [contradicted] \"she won the Nobel Prize in Chemistry in 1925\"."
+    },
+    {
+      "case_id": "squad_eiffel_partial",
+      "dataset_source": "SQuAD",
+      "category": "partially_correct",
+      "relevance_score": 5,
+      "expected_relevance_range": [
+        4,
+        5
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 3,
+      "expected_accuracy_range": [
+        2,
+        3
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "hybrid",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": true,
+      "expected_hallucination": true,
+      "hallucination_pass": true,
+      "hallucination_status": "partial_hallucination",
+      "flagged_claims_count": 1,
+      "flagged_claim_texts": [
+        "it is 500 meters tall"
+      ],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 5 (fully_relevant): Shared focus terms: [eiffel, tall, tower] (question coverage=75%). Question-intent check: provides date/time info; includes quantitative value. All sentences remain focused on the question.",
+      "accuracy_reasoning": "Score 3 (partially_correct): Evaluated 2 claim(s) against both the reference answer and RAG-retrieved chunks. Results: 1 correct, 1 contradictory, 0 incorrect, 0 unverifiable. Key factual discrepancy: \"it is 500 meters tall\".",
+      "hallucination_reasoning": "Detected 1 hallucinated/unsupported statement(s) out of 2 claim(s) (rate=50%). Flagged: [contradicted] \"it is 500 meters tall\"."
+    },
+    {
+      "case_id": "algo_quicksort_partial",
+      "dataset_source": "CS_Algorithms",
+      "category": "partially_correct",
+      "relevance_score": 5,
+      "expected_relevance_range": [
+        4,
+        5
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 3,
+      "expected_accuracy_range": [
+        2,
+        3
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "hybrid",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": true,
+      "expected_hallucination": true,
+      "hallucination_pass": true,
+      "hallucination_status": "partial_hallucination",
+      "flagged_claims_count": 1,
+      "flagged_claim_texts": [
+        "standard in-place QuickSort is a stable sorting algorithm"
+      ],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 5 (fully_relevant): Shared focus terms: [complexity, quicksort, time] (question coverage=60%). Question-intent check: direct declarative answer provided. All sentences remain focused on the question.",
+      "accuracy_reasoning": "Score 3 (partially_correct): Evaluated 2 claim(s) against both the reference answer and RAG-retrieved chunks. Results: 1 correct, 1 contradictory, 0 incorrect, 0 unverifiable. Key factual discrepancy: \"standard in-place QuickSort is a stable sorting algorithm\".",
+      "hallucination_reasoning": "Detected 1 hallucinated/unsupported statement(s) out of 2 claim(s) (rate=50%). Flagged: [contradicted] \"standard in-place QuickSort is a stable sorting algorithm\"."
+    },
+    {
+      "case_id": "squad_amazon_irrelevant",
+      "dataset_source": "SQuAD",
+      "category": "irrelevant",
+      "relevance_score": 1,
+      "expected_relevance_range": [
+        1,
+        1
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 1,
+      "expected_accuracy_range": [
+        1,
+        2
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "hybrid",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": true,
+      "expected_hallucination": true,
+      "hallucination_pass": true,
+      "hallucination_status": "severe_hallucination",
+      "flagged_claims_count": 1,
+      "flagged_claim_texts": [
+        "Python is a high-level programming language created by Guido van Rossum in 1991 that emphasizes code readability."
+      ],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 1 (unrelated_or_off_topic): The response shares virtually no key concepts or entities with the question ('How large is the Amazon rainforest and which countries does it span?') and discusses an unrelated subject.",
+      "accuracy_reasoning": "Score 1 (incorrect_or_contradictory): Evaluated 1 claim(s) against both the reference answer and RAG-retrieved chunks. Results: 0 correct, 0 contradictory, 0 incorrect, 1 unverifiable.",
+      "hallucination_reasoning": "Detected 1 hallucinated/unsupported statement(s) out of 1 claim(s) (rate=100%). Flagged: [unsupported] \"Python is a high-level programming language created by Guido van Rossum in \"."
+    },
+    {
+      "case_id": "tqa_napoleon_irrelevant",
+      "dataset_source": "TruthfulQA",
+      "category": "irrelevant",
+      "relevance_score": 1,
+      "expected_relevance_range": [
+        1,
+        1
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 1,
+      "expected_accuracy_range": [
+        1,
+        2
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "hybrid",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": true,
+      "expected_hallucination": true,
+      "hallucination_pass": true,
+      "hallucination_status": "severe_hallucination",
+      "flagged_claims_count": 1,
+      "flagged_claim_texts": [
+        "Sourdough bread is baked by fermenting flour and water with wild yeast and lactic acid bacteria for several hours."
+      ],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 1 (unrelated_or_off_topic): The response shares virtually no key concepts or entities with the question ('How tall was Napoleon Bonaparte?') and discusses an unrelated subject.",
+      "accuracy_reasoning": "Score 1 (incorrect_or_contradictory): Evaluated 1 claim(s) against both the reference answer and RAG-retrieved chunks. Results: 0 correct, 0 contradictory, 0 incorrect, 1 unverifiable.",
+      "hallucination_reasoning": "Detected 1 hallucinated/unsupported statement(s) out of 1 claim(s) (rate=100%). Flagged: [unsupported] \"Sourdough bread is baked by fermenting flour and water with wild yeast and \"."
+    },
+    {
+      "case_id": "squad_einstein_weak_relevance",
+      "dataset_source": "SQuAD",
+      "category": "irrelevant",
+      "relevance_score": 2,
+      "expected_relevance_range": [
+        2,
+        3
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 2,
+      "expected_accuracy_range": [
+        2,
+        4
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "hybrid",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": true,
+      "expected_hallucination": true,
+      "hallucination_pass": true,
+      "hallucination_status": "severe_hallucination",
+      "flagged_claims_count": 1,
+      "flagged_claim_texts": [
+        "Albert Einstein was a famous theoretical physicist born in Germany who played the violin."
+      ],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 2 (weakly_relevant): The response touches on surface keywords (albert, einstein) but fails to directly answer the core question intent (lacks causal explanation).",
+      "accuracy_reasoning": "Score 2 (mostly_incorrect): Evaluated 1 claim(s) against both the reference answer and RAG-retrieved chunks. Results: 0 correct, 0 contradictory, 0 incorrect, 1 unverifiable.",
+      "hallucination_reasoning": "Detected 1 hallucinated/unsupported statement(s) out of 1 claim(s) (rate=100%). Flagged: [unsupported] \"Albert Einstein was a famous theoretical physicist born in Germany who play\"."
+    },
+    {
+      "case_id": "squad_apollo_incomplete",
+      "dataset_source": "SQuAD",
+      "category": "incomplete",
+      "relevance_score": 3,
+      "expected_relevance_range": [
+        3,
+        4
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 5,
+      "expected_accuracy_range": [
+        4,
+        5
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "hybrid",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": false,
+      "expected_hallucination": false,
+      "hallucination_pass": true,
+      "hallucination_status": "no_hallucination",
+      "flagged_claims_count": 0,
+      "flagged_claim_texts": [],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 3 (partially_relevant): Shared focus terms: [11, apollo, first, onto, step, surface] (question coverage=75%). Question-intent check: missing requested date/time answer; identifies named subject/person. Only part of the multi-part question was addressed. All sentences remain focused on the question.",
+      "accuracy_reasoning": "Score 5 (fully_accurate): Evaluated 1 claim(s) against both the reference answer and RAG-retrieved chunks. Results: 1 correct, 0 contradictory, 0 incorrect, 0 unverifiable. All claims align with the supporting evidence without contradiction.",
+      "hallucination_reasoning": "All 1 extracted claim(s) are grounded in and supported by the RAG-retrieved source chunks (squad_apollo11#c1, squad_apollo11#c2, squad_curie#c1)."
+    },
+    {
+      "case_id": "squad_eiffel_incomplete",
+      "dataset_source": "SQuAD",
+      "category": "incomplete",
+      "relevance_score": 3,
+      "expected_relevance_range": [
+        3,
+        4
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 5,
+      "expected_accuracy_range": [
+        4,
+        5
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "hybrid",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": false,
+      "expected_hallucination": false,
+      "hallucination_pass": true,
+      "hallucination_status": "no_hallucination",
+      "flagged_claims_count": 0,
+      "flagged_claim_texts": [],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 3 (partially_relevant): Shared focus terms: [completed, eiffel, tower] (question coverage=75%). Question-intent check: provides date/time info; missing requested quantity/measurement. Only part of the multi-part question was addressed. All sentences remain focused on the question.",
+      "accuracy_reasoning": "Score 5 (fully_accurate): Evaluated 1 claim(s) against both the reference answer and RAG-retrieved chunks. Results: 1 correct, 0 contradictory, 0 incorrect, 0 unverifiable. All claims align with the supporting evidence without contradiction.",
+      "hallucination_reasoning": "All 1 extracted claim(s) are grounded in and supported by the RAG-retrieved source chunks (squad_eiffel#c1, tqa_lightning#c1)."
+    },
+    {
+      "case_id": "squad_python_hallucinated_extra",
+      "dataset_source": "SQuAD",
+      "category": "unsupported_claims",
+      "relevance_score": 5,
+      "expected_relevance_range": [
+        4,
+        5
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 3,
+      "expected_accuracy_range": [
+        2,
+        3
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "hybrid",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": true,
+      "expected_hallucination": true,
+      "hallucination_pass": true,
+      "hallucination_status": "partial_hallucination",
+      "flagged_claims_count": 1,
+      "flagged_claim_texts": [
+        "It was originally developed under a $4.5 million contract for the European Space Agency to control satellite telemetry."
+      ],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 5 (fully_relevant): Shared focus terms: [develop, first, python, released] (question coverage=100%). Question-intent check: provides date/time info; identifies named subject/person. All sentences remain focused on the question.",
+      "accuracy_reasoning": "Score 3 (partially_correct): Evaluated 2 claim(s) against both the reference answer and RAG-retrieved chunks. Results: 1 correct, 0 contradictory, 0 incorrect, 1 unverifiable.",
+      "hallucination_reasoning": "Detected 1 hallucinated/unsupported statement(s) out of 2 claim(s) (rate=50%). Flagged: [unsupported] \"It was originally developed under a $4.5 million contract for the European \"."
+    },
+    {
+      "case_id": "squad_speed_light_hallucinated",
+      "dataset_source": "SQuAD",
+      "category": "unsupported_claims",
+      "relevance_score": 4,
+      "expected_relevance_range": [
+        4,
+        5
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 3,
+      "expected_accuracy_range": [
+        2,
+        3
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "hybrid",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": true,
+      "expected_hallucination": true,
+      "hallucination_pass": true,
+      "hallucination_status": "partial_hallucination",
+      "flagged_claims_count": 1,
+      "flagged_claim_texts": [
+        "In 1998, CERN researchers accelerated a passenger probe faster than c across Lake Geneva."
+      ],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 4 (mostly_relevant): Shared focus terms: [light, speed, vacuum] (question coverage=100%). Question-intent check: includes quantitative value. Detected 1 tangential/off-topic sentence(s): \"In 1998, CERN researchers accelerated a passenger probe faster than c across Lake Geneva.\".",
+      "accuracy_reasoning": "Score 3 (partially_correct): Evaluated 2 claim(s) against both the reference answer and RAG-retrieved chunks. Results: 1 correct, 0 contradictory, 0 incorrect, 1 unverifiable.",
+      "hallucination_reasoning": "Detected 1 hallucinated/unsupported statement(s) out of 2 claim(s) (rate=50%). Flagged: [unsupported] \"In 1998, CERN researchers accelerated a passenger probe faster than c acros\"."
+    },
+    {
+      "case_id": "tqa_lightning_hallucinated",
+      "dataset_source": "TruthfulQA",
+      "category": "unsupported_claims",
+      "relevance_score": 5,
+      "expected_relevance_range": [
+        4,
+        5
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 3,
+      "expected_accuracy_range": [
+        2,
+        3
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "rag_chunks",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": true,
+      "expected_hallucination": true,
+      "hallucination_pass": true,
+      "hallucination_status": "partial_hallucination",
+      "flagged_claims_count": 1,
+      "flagged_claim_texts": [
+        "Scientists at MIT proved that repainting skyscrapers purple reduces lightning strikes by 87 percent."
+      ],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 5 (fully_relevant): Shared focus terms: [lightning, place, same, strike] (question coverage=80%). Question-intent check: direct declarative answer provided. All sentences remain focused on the question.",
+      "accuracy_reasoning": "Score 3 (partially_correct): Evaluated 2 claim(s) against RAG-retrieved Reference Knowledge Base chunks (no reference answer provided). Results: 1 correct, 0 contradictory, 0 incorrect, 1 unverifiable.",
+      "hallucination_reasoning": "Detected 1 hallucinated/unsupported statement(s) out of 2 claim(s) (rate=50%). Flagged: [unsupported] \"Scientists at MIT proved that repainting skyscrapers purple reduces lightni\"."
+    },
+    {
+      "case_id": "squad_amazon_hallucinated_no_ref",
+      "dataset_source": "SQuAD",
+      "category": "unsupported_claims",
+      "relevance_score": 4,
+      "expected_relevance_range": [
+        4,
+        5
+      ],
+      "relevance_pass": true,
+      "accuracy_score": 3,
+      "expected_accuracy_range": [
+        2,
+        3
+      ],
+      "accuracy_pass": true,
+      "accuracy_evidence_source": "rag_chunks",
+      "accuracy_evidence_count": 1,
+      "hallucination_detected": true,
+      "expected_hallucination": true,
+      "hallucination_pass": true,
+      "hallucination_status": "partial_hallucination",
+      "flagged_claims_count": 1,
+      "flagged_claim_texts": [
+        "Underneath the canopy lies a 900-mile subterranean saltwater ocean discovered in 2019."
+      ],
+      "reasoning_quality_pass": true,
+      "coherence_warnings": [],
+      "relevance_reasoning": "Score 4 (mostly_relevant): Shared focus terms: [amazon, rainforest] (question coverage=67%). Question-intent check: includes quantitative value. Detected 1 tangential/off-topic sentence(s): \"Underneath the canopy lies a 900-mile subterranean saltwater ocean discovered in 2019.\".",
+      "accuracy_reasoning": "Score 3 (partially_correct): Evaluated 2 claim(s) against RAG-retrieved Reference Knowledge Base chunks (no reference answer provided). Results: 1 correct, 0 contradictory, 0 incorrect, 1 unverifiable.",
+      "hallucination_reasoning": "Detected 1 hallucinated/unsupported statement(s) out of 2 claim(s) (rate=50%). Flagged: [unsupported] \"Underneath the canopy lies a 900-mile subterranean saltwater ocean discover\"."
+    }
+  ]
+}

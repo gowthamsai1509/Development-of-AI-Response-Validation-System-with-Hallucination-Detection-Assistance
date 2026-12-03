@@ -5,7 +5,12 @@ from pathlib import Path
 
 from app.config import settings
 from app.database.connection import init_db
-from app.api import submission_router, evaluation_router, knowledge_base_router
+from app.api import (
+    submission_router,
+    evaluation_router,
+    knowledge_base_router,
+    milestone2_router,
+)
 
 # Ensure DB initialized
 init_db()
@@ -13,7 +18,7 @@ init_db()
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
-    description="Automated AI Response Validation System with Multi-Agent Hallucination Detection & Public QA Benchmark Knowledge Base (Infosys Springboard Milestone 1)"
+    description="Automated AI Response Validation System with Multi-Agent Hallucination Detection & Public QA Benchmark Knowledge Base (Infosys Springboard Milestone 1 & 2)"
 )
 
 # Mount static directory for frontend
@@ -24,6 +29,7 @@ app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 app.include_router(submission_router)
 app.include_router(evaluation_router)
 app.include_router(knowledge_base_router)
+app.include_router(milestone2_router)
 
 @app.get("/", include_in_schema=False)
 def serve_home():
