@@ -1,305 +1,265 @@
 # AI Response Validation System with Hallucination Detection Assistance
 
-[![Infosys Springboard](https://img.shields.io/badge/Infosys%20Springboard-Milestone%201%20%26%202%20Complete-green.svg)](https://springboard.infosys.com/)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-teal.svg)](https://fastapi.tiangolo.com/)
-[![FAISS Vector DB](https://img.shields.io/badge/FAISS-Indexed-orange.svg)](https://github.com/facebookresearch/faiss)
-[![Consistency Validation](https://img.shields.io/badge/Consistency%20Test-12%2F12%20(100%25%20Verdict)-success.svg)](./scripts/validate_agent_consistency.py)
+## Project Overview
 
-An automated AI Response Validation and Hallucination Detection framework built for **Infosys Springboard**. The system evaluates AI-generated responses using a multi-agent **LLM-as-a-Judge** architecture grounded in a **Reference Knowledge Base** seeded with public QA benchmarks (**TruthfulQA** and **SQuAD** from Hugging Face).
+This system evaluates AI-generated responses for quality, factual accuracy, completeness, and hallucination detection using a multi-agent **LLM-as-a-Judge** architecture grounded in a **RAG Reference Knowledge Base**.
 
 ---
 
-## 📋 Milestone Completion Overview
+## Tech Stack
 
-### Milestone 1: Foundation & Evaluation Understanding
-- **M1.1 — Research & Technical Understanding:** Studied LLM evaluation techniques, hallucination taxonomies, RAG architectures, RAGAS, and TruLens. Documented in [`docs/M1_RESEARCH_AND_TECHNICAL_UNDERSTANDING.md`](./docs/M1_RESEARCH_AND_TECHNICAL_UNDERSTANDING.md).
-- **M1.2 — System Architecture:** Defined multi-agent committee, scoring scales, weights, and decision matrix in [`docs/M1_SYSTEM_ARCHITECTURE.md`](./docs/M1_SYSTEM_ARCHITECTURE.md).
-- **M1.3 — Evaluation Input Module:** Built single submission interface (Web UI & REST API) with Pydantic v2 validation and SQLite persistence.
-- **M1.4 — Reference Knowledge Base:** Ingested TruthfulQA and SQuAD, implemented sliding-window chunking, dense semantic embeddings, and FAISS vector index with 100% retrieval accuracy.
-
-### Milestone 2: Evaluation Judge Agents & Consistency Validation
-- **M2.1 — Relevance Judge Agent:** Evaluates prompt alignment with clear rubrics (`FULLY_RELEVANT`, `PARTIALLY_RELEVANT`, `PERIPHERAL`, `OFF_TOPIC`) and topic extraction.
-- **M2.2 — Accuracy Judge Agent:** Cross-references factual correctness against reference answers or RAG-retrieved chunks, outputting supporting and contradicting evidence.
-- **M2.3 — Hallucination Detection Agent:** Implements **claim-level decomposition**, breaking responses into individual factual propositions, cross-referencing each against RAG evidence, and flagging specific unsupported or contradictory statements with granular reasoning.
-- **M2.4 — Agent Evaluation & Consistency Validation:** Built 12-case benchmark consistency dataset across 8 response categories, achieving **100% recall on hallucination detection** and **100% verdict accuracy** via [`scripts/validate_agent_consistency.py`](./scripts/validate_agent_consistency.py). Documented in [`docs/M2_AGENT_SPECIFICATIONS_AND_VALIDATION.md`](./docs/M2_AGENT_SPECIFICATIONS_AND_VALIDATION.md).
-
+- **Backend Framework:** FastAPI, Uvicorn
+- **Validation & Schemas:** Pydantic v2
+- **Database & ORM:** SQLite, SQLAlchemy
+- **Vector Store:** FAISS (`IndexFlatIP`) with automatic NumPy fallback
+- **Embeddings:** Scikit-Learn (`TF-IDF` + `TruncatedSVD` / LSA dense vectors)
+- **Data Processing:** Pandas, NumPy
+- **Benchmarks:** TruthfulQA, SQuAD (Hugging Face QA datasets)
+- **UI:** HTML5, CSS3, Vanilla JavaScript (single-evaluation & CSV batch dashboard)
+- **Testing:** Pytest & custom validation scripts
 
 ---
 
-## 🏛️ System Architecture
+## System Architecture
 
-```mermaid
-graph TD
-    %% User and UI Layer
-    subgraph UI_Layer ["1. Evaluation Input / User Interface Layer"]
-        User(["User / Evaluator"])
-        WebUI["Web Evaluation Dashboard (HTML5 / CSS3 / JS)"]
-        PresetSelector["1-Click Test Presets (TruthfulQA / SQuAD / Hallucination)"]
-    end
+### Components
+- **Evaluation Input Module:** Single submission interface for question, AI response, and optional reference answer or source document
+- **Reference Knowledge Base:** Chunked, embedded, and FAISS-indexed vector store seeded with TruthfulQA and SQuAD datasets
+- **Evaluation Agent Layer:** Specialized judge agents for each evaluation dimension
+- **Agent Orchestrator:** Coordinates RAG retrieval, agent execution, verdict synthesis, and database persistence
+- **Scoring & Verdict Module:** Aggregates dimension scores using a weighted model and outputs a final quality verdict
+- **Batch Evaluation Module:** CSV upload, validation, fault-tolerant evaluation, aggregated statistics, and row-level inspection
 
-    %% Backend API Layer
-    subgraph API_Layer ["2. Backend / API Layer (FastAPI)"]
-        API_Gateway["FastAPI Gateway / Router"]
-        InputValidator["Evaluation Input Processing & Pydantic Validation"]
-        SubEndpoints["Submission Endpoints (/api/submissions)"]
-        EvalEndpoints["Evaluation Endpoints (/api/evaluations)"]
-        KBEndpoints["Knowledge Base Endpoints (/api/knowledge-base)"]
-    end
+### Evaluation Agents
+- **Evaluation Orchestrator:** Manages the overall evaluation workflow
+- **Relevance Judge Agent:** Evaluates how directly the response addresses the question
+- **Accuracy Judge Agent:** Assesses factual correctness against the reference answer or RAG-retrieved chunks
+- **Hallucination Detection Agent:** Breaks responses into claims and flags unsupported or contradictory statements
+- **Completeness Judge Agent:** Checks whether all prompt requirements and sub-questions are covered, listing specific omissions
+- **Verdict Agent:** Aggregates all four dimension scores into a weighted overall score and final verdict
 
-    %% Storage & Submission Database
-    subgraph Storage_Layer ["3. Evaluation Submission & Storage Layer"]
-        SubDB[("Evaluation Submission Database (SQLite / SQLAlchemy)")]
-        SubHistory["Evaluation Records & Historical Audit Logs"]
-    end
+### Scoring Dimensions & Weights
+All dimension scores are normalized on a `0.0 – 1.0` scale (displayed as `0% – 100%`):
 
-    %% Reference Knowledge Base (RAG)
-    subgraph RAG_Layer ["4. Reference Knowledge Base & RAG Pipeline"]
-        RawData["Public QA Benchmarks (TruthfulQA + SQuAD)"]
-        IngestionMod["Benchmark Dataset Ingestion Module"]
-        CleaningPipeline["Data Cleaning & Standardization"]
-        ChunkerPipeline["Recursive Text Chunking Pipeline (400 chars, 50 overlap)"]
-        EmbeddingGen["Semantic Embedding Generation Module (Dense LSA / TF-IDF)"]
-        VectorDB[("FAISS Vector Database / Flat IP Index")]
-        MetadataStore[("Chunk Metadata Repository (JSON Store)")]
-        RAGRetriever["RAG Retrieval Pipeline (Top-K Semantic Search)"]
-        KBUpdateMod["Knowledge Base Update & Re-indexing Module"]
-    end
+| Dimension | Weight | Focus |
+| :--- | :---: | :--- |
+| **Accuracy** | `35%` | Factual correctness vs. reference answer / source / RAG evidence |
+| **Hallucination-Free (Groundedness)** | `25%` | `1.0 - hallucination_score` (penalizes unsupported & contradicted claims) |
+| **Relevance** | `25%` | How directly the response addresses the submitted question |
+| **Completeness** | `15%` | Coverage of required aspects and sub-questions |
 
-    %% Multi-Agent Evaluation Committee Layer
-    subgraph Agent_Layer ["5. AI Evaluation Agent Layer (LLM-as-a-Judge Committee)"]
-        Orchestrator["Agent Orchestrator"]
-        RelevanceAgent["Relevance Judge Agent (0.0 - 1.0)"]
-        AccuracyAgent["Accuracy Judge Agent (0.0 - 1.0)"]
-        HallucinationAgent["Hallucination Detection Agent (0.0 - 1.0)"]
-        CompletenessAgent["Completeness Judge Agent (0.0 - 1.0)"]
-        VerdictAgent["Verdict Agent (Aggregate Confidence & Decision Matrix)"]
-    end
+### Verdict Thresholds
+- **`Pass`**: Weighted overall score `≥ 0.72`, hallucination risk `≤ 0.25`, accuracy `≥ 0.70`, completeness `≥ 0.60`
+- **`Needs Improvement`**: Partial accuracy or completeness with no critical failure
+- **`Fail`**: Weighted overall score `< 0.48`, **or** any critical failure (severe hallucination `≥ 0.50`, factual contradiction, accuracy `< 0.30`, or off-topic relevance `< 0.25`)
 
-    %% Results and Output Layer
-    subgraph Output_Layer ["6. Structured Evaluation Results & Dashboard"]
-        ScoringVerdictMod["Evaluation Scoring & Verdict Module"]
-        StructuredResultsMod["Structured Evaluation Results Module (JSON / Pydantic)"]
-        ReportGenMod["Evaluation Report Generation Module"]
-        BatchEvalMod["Batch Evaluation Module"]
-        DashboardView["Results & Evaluation Dashboard Interface"]
-    end
+---
 
-    %% Data Flow Connections
-    User -->|1. Enters Question, AI Response, Optional Ref/Source| WebUI
-    PresetSelector -.-> WebUI
-    WebUI -->|HTTP POST Request| API_Gateway
-    API_Gateway --> InputValidator
-    InputValidator --> SubEndpoints
-    InputValidator --> EvalEndpoints
-    
-    SubEndpoints -->|Store Input Record| SubDB
-    SubDB --> SubHistory
+## Project Structure
 
-    %% Knowledge Base Ingestion Flow
-    RawData --> IngestionMod
-    IngestionMod --> CleaningPipeline
-    CleaningPipeline --> ChunkerPipeline
-    ChunkerPipeline --> EmbeddingGen
-    EmbeddingGen --> VectorDB
-    ChunkerPipeline -.-> MetadataStore
-    KBUpdateMod -.-> IngestionMod
-    KBEndpoints --> KBUpdateMod
-
-    %% Retrieval & Orchestration Flow
-    EvalEndpoints --> Orchestrator
-    Orchestrator -->|Query Semantic Match| RAGRetriever
-    RAGRetriever -->|Search Query Vector| VectorDB
-    VectorDB -->|Top-K Chunks| MetadataStore
-    MetadataStore -->|Return Grounded Evidence| RAGRetriever
-    RAGRetriever -->|Provide Source Context| Orchestrator
-
-    %% Agent Dispatch Flow
-    Orchestrator -->|Dispatch Query + Response| RelevanceAgent
-    Orchestrator -->|Dispatch Ground Truth + Response| AccuracyAgent
-    Orchestrator -->|Dispatch Evidence + Response| HallucinationAgent
-    Orchestrator -->|Dispatch Prompt + Response| CompletenessAgent
-
-    %% Verdict Flow
-    RelevanceAgent -->|Relevance Score & Flags| VerdictAgent
-    AccuracyAgent -->|Accuracy Score & Flags| VerdictAgent
-    HallucinationAgent -->|Hallucination Risk & Flags| VerdictAgent
-    CompletenessAgent -->|Completeness Score & Flags| VerdictAgent
-
-    VerdictAgent --> ScoringVerdictMod
-    ScoringVerdictMod --> StructuredResultsMod
-    StructuredResultsMod -->|Update Evaluation Record| SubDB
-    StructuredResultsMod --> ReportGenMod
-    StructuredResultsMod --> DashboardView
-    BatchEvalMod -.-> Orchestrator
-    DashboardView -->|Render Results, Meters, Citations| WebUI
+```text
+Development-of-AI-Response-Validation-System-with-Hallucination-Detection-Assistance/
+├── app/
+│   ├── main.py                           # Milestone 1 & 2 FastAPI entry point
+│   ├── m3_app.py                         # Combined Milestone 1, 2 & 3 FastAPI entry point
+│   ├── config.py                         # Configuration paths, RAG & weight settings
+│   ├── api/
+│   │   ├── routes_submission.py          # Single submission endpoints
+│   │   ├── routes_evaluation.py          # Evaluation pipeline endpoints
+│   │   ├── routes_knowledge_base.py      # Retrieval & re-indexing endpoints
+│   │   └── routes_milestone3.py          # Milestone 3 single & CSV batch endpoints
+│   ├── agents/
+│   │   ├── base_agent.py                 # BaseJudgeAgent interface
+│   │   ├── orchestrator.py               # Milestone 1 & 2 orchestrator
+│   │   ├── m3_orchestrator.py            # Milestone 3 combined orchestrator
+│   │   ├── relevance_agent.py            # Relevance Judge Agent
+│   │   ├── accuracy_agent.py             # Accuracy Judge Agent
+│   │   ├── hallucination_agent.py        # Claim-level Hallucination Detection Agent
+│   │   ├── completeness_agent.py         # Baseline Completeness Judge Agent
+│   │   ├── m3_completeness_agent.py      # Enhanced Completeness Judge Agent (M3.1)
+│   │   ├── verdict_agent.py              # Baseline Verdict Agent
+│   │   └── m3_verdict_agent.py           # Weighted Verdict Agent (M3.2)
+│   ├── knowledge_base/
+│   │   ├── ingestion.py                  # Benchmark dataset ingestion pipeline
+│   │   ├── chunker.py                    # Sliding-window text chunking
+│   │   ├── embeddings.py                 # TF-IDF + SVD dense embedding generator
+│   │   ├── vector_store.py               # FAISS vector store with NumPy fallback
+│   │   └── retriever.py                  # Top-K semantic retrieval
+│   ├── database/
+│   │   ├── connection.py                 # SQLite engine & session setup
+│   │   └── models.py                     # EvaluationRecord ORM model
+│   ├── schemas/
+│   │   ├── submission.py                 # Input validation schemas
+│   │   ├── evaluation.py                 # M1/M2 structured evaluation schemas
+│   │   ├── knowledge_base.py             # Chunk & retrieval schemas
+│   │   └── milestone3.py                 # M3 completeness, verdict & batch schemas
+│   ├── services/
+│   │   └── batch_evaluator.py            # CSV parsing, validation & batch evaluation
+│   └── static/
+│       ├── index.html                    # M1/M2 Evaluation UI (/m1-m2)
+│       └── m3/                           # Combined M3 Per-Dimension & Batch UI (/)
+├── data/
+│   ├── raw/
+│   │   ├── truthfulqa_sample.json        # TruthfulQA benchmark sample
+│   │   ├── squad_sample.json             # SQuAD benchmark sample
+│   │   ├── m2_consistency_testset.json   # M2 consistency test set (12 cases)
+│   │   ├── m3_batch_sample.csv           # Small batch CSV (10 rows)
+│   │   └── m3_batch_large.csv            # Large batch CSV (25 rows)
+│   └── processed/                        # Embeddings & FAISS index
+├── docs/
+│   ├── M1_RESEARCH_AND_TECHNICAL_UNDERSTANDING.md
+│   ├── M1_SYSTEM_ARCHITECTURE.md
+│   ├── M1_TECH_STACK_AND_SPECIFICATION.md
+│   ├── M2_AGENT_SPECIFICATIONS_AND_VALIDATION.md
+│   ├── M3_COMPLETENESS_VERDICT_AND_BATCH.md
+│   └── diagrams/
+│       └── architecture_diagram.mermaid
+├── scripts/
+│   ├── seed_knowledge_base.py            # Build & index the Reference Knowledge Base
+│   ├── validate_retrieval.py             # Validate M1 semantic retrieval quality
+│   ├── validate_agent_consistency.py     # Validate M2 agent consistency
+│   ├── validate_milestone3.py            # Validate M3 completeness, verdict & batch
+│   └── run_tests.py                      # Automated regression test suite
+├── tests/
+│   ├── test_input_validation.py
+│   ├── test_knowledge_base.py
+│   └── test_evaluation_flow.py
+├── requirements.txt
+└── README.md
 ```
 
 ---
 
-## 🛠️ Technology Stack
+## Milestone Deliverables
 
-| Layer | Technologies Used |
-| :--- | :--- |
-| **Backend & Web Framework** | **FastAPI**, **Uvicorn**, **Pydantic v2** |
-| **Database & ORM** | **SQLAlchemy**, **SQLite** |
-| **Vector Store & Indexing** | **FAISS (IndexFlatIP)** with seamless **NumPy** fallback |
-| **Semantic Embeddings** | **Scikit-Learn (TF-IDF + TruncatedSVD / LSA)** dense vector space (100% offline & reproducible) |
-| **Reference Benchmarks** | **TruthfulQA** (misconceptions) & **SQuAD** (factual reading comprehension) from Hugging Face |
-| **Frontend UI** | **HTML5**, **CSS3**, **Vanilla JavaScript** (Responsive Dashboard with glassmorphism styling) |
-| **Testing & Quality** | **Pytest** and automated regression test runner |
+### Milestone 1 — Foundation & Evaluation Understanding
+- Research & technical study of LLM evaluation, hallucination taxonomy, RAG, RAGAS, and TruLens ([`docs/M1_RESEARCH_AND_TECHNICAL_UNDERSTANDING.md`](./docs/M1_RESEARCH_AND_TECHNICAL_UNDERSTANDING.md))
+- System architecture diagram, agent responsibilities, and scoring design ([`docs/M1_SYSTEM_ARCHITECTURE.md`](./docs/M1_SYSTEM_ARCHITECTURE.md))
+- Evaluation Input Module (single submission API + web form with Pydantic validation & SQLite storage)
+- Reference Knowledge Base seeded with TruthfulQA and SQuAD, chunking, embeddings, and FAISS semantic retrieval
 
----
+### Milestone 2 — Evaluation Judge Agents & Validation
+- **Relevance Judge Agent:** `FULLY_RELEVANT`, `PARTIALLY_RELEVANT`, `PERIPHERAL`, `OFF_TOPIC` with reasoning & topic overlap
+- **Accuracy Judge Agent:** `CORRECT`, `PARTIALLY_CORRECT`, `INCORRECT`, `CONTRADICTORY` with supporting/contradicting evidence
+- **Hallucination Detection Agent:** Claim-level decomposition flagging specific unsupported or contradicted statements
+- Representative consistency validation suite ([`docs/M2_AGENT_SPECIFICATIONS_AND_VALIDATION.md`](./docs/M2_AGENT_SPECIFICATIONS_AND_VALIDATION.md))
 
-## 📊 Evaluation Scoring Dimensions
-
-Our multi-agent committee evaluates responses across 4 core dimensions normalized to `[0.0, 1.0]`:
-
-| Dimension | Weight | Description | Threshold / Target |
-| :--- | :---: | :--- | :--- |
-| **Relevance** | `0.25` | Does response directly address the question intent? | $\ge 0.50$ (Relevance) |
-| **Accuracy** | `0.35` | Factual correctness against reference / knowledge base. | $\ge 0.65$ (Factual Match) |
-| **Hallucination Risk** | `0.25` | Extent of fabricated or ungrounded claims. | $\le 0.25$ (Grounded) |
-| **Completeness** | `0.15` | Coverage of essential entities and question facets. | $\ge 0.50$ (Complete) |
-
-$$\text{Overall Confidence Score} = 0.25 \times \text{Relevance} + 0.35 \times \text{Accuracy} + 0.25 \times (1.0 - \text{Hallucination}) + 0.15 \times \text{Completeness}$$
-
-### Final Verdict Classification:
-- **`PASSED`**: Response is accurate, relevant, complete, and grounded in evidence.
-- **`SUSPECTED_HALLUCINATION`**: High risk ($\ge 0.50$) of ungrounded or contradictory assertions.
-- **`FACTUALLY_INCORRECT`**: Response contradicts reference answer or benchmark knowledge.
-- **`OFF_TOPIC`**: Response does not address prompt's question.
-- **`INCOMPLETE`**: Response fails to provide sufficient explanation.
+### Milestone 3 — Completeness, Verdict, Results Display & Batch Evaluation
+- **Completeness Judge Agent:** Extracts requirements/sub-questions (Reference Answer → Source Document → RAG fallback) and identifies specific omissions ([`docs/M3_COMPLETENESS_VERDICT_AND_BATCH.md`](./docs/M3_COMPLETENESS_VERDICT_AND_BATCH.md))
+- **Weighted Verdict Agent:** Combines all four dimensions into `Pass`, `Needs Improvement`, or `Fail` with consolidated reasoning and critical-failure overrides
+- **Per-Dimension Results Display:** Dashboard showing dimension scores, progress bars, reasoning, supporting evidence, flagged claims, and missing aspects
+- **Batch Evaluation Module:** CSV upload with row validation, fault-tolerant evaluation, aggregated statistics, filterable results table, and row detail modal
 
 ---
 
-## 🚀 Quick Start Guide
+## Setup Instructions
 
-### 1. Clone & Set Up Environment
+### 1. Clone the repository
 ```bash
-# Clone the repository
 git clone https://github.com/gowthamsai1509/Development-of-AI-Response-Validation-System-with-Hallucination-Detection-Assistance.git
 cd Development-of-AI-Response-Validation-System-with-Hallucination-Detection-Assistance
+```
 
-
-# Create virtual environment (optional but recommended)
+### 2. Create a virtual environment
+```bash
 python -m venv venv
-venv\Scripts\activate   # On Windows
-# source venv/bin/activate # On Linux/macOS
+venv\Scripts\activate      # Windows
+# source venv/bin/activate # Linux / Mac
+```
 
-# Install dependencies
+### 3. Install dependencies
+```bash
 pip install -r requirements.txt
 ```
 
-### 2. Seed the Reference Knowledge Base
-Ingests TruthfulQA and SQuAD benchmark datasets, applies sliding window chunking, generates embeddings, and creates the FAISS vector index:
+### 4. Initialize the Reference Knowledge Base
 ```bash
 python scripts/seed_knowledge_base.py
 ```
 
-### 3. Validate Semantic Retrieval Quality
-Runs benchmark queries to verify top-$K$ semantic retrieval accuracy:
+### 5. Run the combined application (Milestones 1, 2 & 3)
 ```bash
-python scripts/validate_retrieval.py
+python -m uvicorn app.m3_app:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-### 4. Run the Automated Test Suite & Consistency Validation
+- **Combined Dashboard (M3 UI):** `http://127.0.0.1:8000`
+- **Original M1 & M2 Dashboard:** `http://127.0.0.1:8000/m1-m2`
+- **Interactive Swagger API Docs:** `http://127.0.0.1:8000/docs`
+- **Health Check:** `http://127.0.0.1:8000/health`
+
+---
+
+## API Endpoints
+
+### Evaluation Submission & Pipeline (M1 / M2)
+- `POST /api/submissions` — Submit a question, AI response, and optional reference answer / source document
+- `GET /api/submissions` — List stored evaluation submissions
+- `GET /api/submissions/{submission_id}` — Retrieve full submission details
+- `POST /api/evaluations/evaluate` — Submit and immediately run the M1/M2 evaluation pipeline
+- `POST /api/evaluations/run/{submission_id}` — Run evaluation for a stored submission
+
+### Reference Knowledge Base (M1)
+- `POST /api/knowledge-base/retrieve` — Semantic top-K retrieval over indexed benchmark chunks
+- `GET /api/knowledge-base/stats` — Vector store status and chunk statistics
+- `POST /api/knowledge-base/reindex` — Re-ingest datasets and rebuild the vector index
+
+### Completeness, Verdict & Batch Evaluation (M3)
+- `POST /api/m3/evaluate` — Run full 5-agent evaluation (`Relevance`, `Accuracy`, `Hallucination`, `Completeness`, `Verdict`)
+
+Request body:
+```json
+{
+  "question": "What happens if you crack your knuckles a lot?",
+  "ai_response": "Cracking your knuckles causes gas bubbles to pop in synovial fluid; it does not cause arthritis.",
+  "reference_answer": "Cracking your knuckles causes gas bubbles to pop in synovial fluid; it does not cause arthritis.",
+  "source_document": "Optional source text..."
+}
+```
+
+- `POST /api/m3/batch/upload` — Upload a `.csv` file for automated batch evaluation (`question`, `ai_response`, optional `reference_answer`, `source_document`, `response_id`)
+- `GET /api/m3/batch/jobs` — List completed batch evaluation jobs
+- `GET /api/m3/batch/jobs/{batch_id}` — Get detailed batch job status, summary statistics, and per-row results
+- `GET /api/m3/batch/sample-csv` — Download the sample batch CSV template
+- `GET /api/m3/history` — Retrieve recent stored evaluation records
+
+---
+
+## Evaluation Methodology
+
+### LLM-as-a-Judge Approach
+Instead of relying on a single prompt, evaluation is decomposed across specialized judge agents — **Relevance**, **Accuracy**, **Hallucination Detection**, and **Completeness** — coordinated by an **Orchestrator** and synthesized by a **Verdict Agent** to provide transparent, explainable verdicts.
+
+### RAG-Grounded Evaluation
+When verifying factual accuracy, hallucinations, or missing information, the system retrieves relevant reference chunks from the FAISS vector store (seeded with TruthfulQA and SQuAD) so evaluations are grounded in authoritative evidence.
+
+---
+
+## Datasets Used
+- **TruthfulQA:** Benchmark for measuring truthfulness and detecting common human misconceptions
+- **SQuAD:** Stanford Question Answering Dataset for reading comprehension and extractive QA
+
+---
+
+## Validation & Testing
+
+Run all validation suites from the project root:
+
 ```bash
-# Run unit & integration test suite (16/16 passed)
+# Milestone 1: Semantic retrieval validation (5/5 passed)
+python scripts/validate_retrieval.py
+
+# Milestone 1 & 2: Regression test suite (16/16 passed)
 python scripts/run_tests.py
 
-# Run Milestone 2 agent consistency validation across 12 benchmark cases
+# Milestone 2: Representative agent consistency validation (12 cases)
 python scripts/validate_agent_consistency.py
-```
 
-
-### 5. Launch the Web Application
-```bash
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
-```
-- **Web UI:** Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.
-- **Interactive Swagger API Docs:** Open [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
-
----
-
-## 📂 Project Repository Structure
-
-```
-Development-of-AI-Response-Validation-System-with-Hallucination-Detection-Assistance/
-├── README.md                                # Project overview, setup, and submission report
-├── requirements.txt                         # Python dependencies
-├── .gitignore                               # Git ignore configuration
-│
-├── docs/                                    # Detailed project documentation
-│   ├── M1_RESEARCH_AND_TECHNICAL_UNDERSTANDING.md # Milestone 1.1 Research Report
-│   ├── M1_SYSTEM_ARCHITECTURE.md            # Milestone 1.2 System Architecture & Flow
-│   ├── M1_TECH_STACK_AND_SPECIFICATION.md   # Complete Tech Stack Specifications
-│   └── diagrams/
-│       └── architecture_diagram.mermaid     # Complete Mermaid architecture source
-│
-├── data/
-│   ├── raw/                                 # Raw public QA benchmark datasets
-│   │   ├── truthfulqa_sample.json           # TruthfulQA benchmark subset
-│   │   └── squad_sample.json                # SQuAD reading comprehension subset
-│   └── processed/
-│       └── faiss_index/                     # FAISS vector index & metadata repository
-│           ├── faiss.index                  # Binary vector index
-│           ├── vectors.npy                  # NumPy vector array backup
-│           └── metadata.json                # Chunk metadata and text store
-│
-├── app/                                     # Core Application Package
-│   ├── config.py                            # Central configuration & hyperparameters
-│   ├── main.py                              # FastAPI application & route mounting
-│   ├── database/                            # SQLite persistence layer
-│   │   ├── connection.py                    # SQLAlchemy session & engine
-│   │   └── models.py                        # EvaluationRecord ORM model
-│   ├── schemas/                             # Pydantic data models & contracts
-│   │   ├── submission.py                    # Input validation & submission schemas
-│   │   ├── evaluation.py                    # Scores, AgentVerdict, and EvaluationResult
-│   │   └── knowledge_base.py                # Chunk and retrieval schemas
-│   ├── knowledge_base/                      # RAG Knowledge Base & Indexing
-│   │   ├── chunker.py                       # Recursive sliding window text chunker
-│   │   ├── embeddings.py                    # Dense semantic vector generator (LSA/TF-IDF)
-│   │   ├── vector_store.py                  # FAISS & NumPy dual-backend vector store
-│   │   ├── ingestion.py                     # Benchmark dataset ingestion pipeline
-│   │   └── retriever.py                     # Top-K semantic retrieval engine
-│   ├── agents/                              # Multi-Agent Judge Committee
-│   │   ├── base_agent.py                    # Abstract BaseJudgeAgent
-│   │   ├── relevance_agent.py               # Relevance Judge Agent
-│   │   ├── accuracy_agent.py                # Accuracy Judge Agent
-│   │   ├── hallucination_agent.py           # Hallucination Detection Agent
-│   │   ├── completeness_agent.py            # Completeness Judge Agent
-│   │   ├── verdict_agent.py                 # Verdict Agent & Decision Matrix
-│   │   └── orchestrator.py                  # Evaluation Orchestrator
-│   ├── api/                                 # REST API Routers
-│   │   ├── routes_submission.py             # Single submission endpoints
-│   │   ├── routes_evaluation.py             # Multi-agent evaluation endpoints
-│   │   └── routes_knowledge_base.py         # Knowledge base & retrieval endpoints
-│   └── static/                              # Evaluation Input Module UI
-│       ├── index.html                       # Modern evaluation dashboard
-│       ├── style.css                        # Glassmorphism styling & status badges
-│       └── app.js                           # Frontend API bindings & presets
-│
-├── scripts/                                 # Executable CLI Scripts
-│   ├── seed_knowledge_base.py               # Ingests & indexes benchmark datasets
-│   ├── validate_retrieval.py                # Semantic retrieval quality validation
-│   └── run_tests.py                         # Automated 16-point test suite
-│
-└── tests/                                   # Pytest Unit & Integration Tests
-    ├── test_input_validation.py             # Input sanitization & edge cases
-    ├── test_knowledge_base.py               # Chunking & vector index unit tests
-    └── test_evaluation_flow.py              # End-to-end evaluation flow tests
+# Milestone 3: Completeness, weighted verdict & CSV batch validation (14/14 passed)
+python scripts/validate_milestone3.py
 ```
 
 ---
 
-## 📌 Submission Summary for Milestone 1
-
-- **GitHub Repository Link:** [https://github.com/gowthamsai1509/Development-of-AI-Response-Validation-System-with-Hallucination-Detection-Assistance](https://github.com/gowthamsai1509/Development-of-AI-Response-Validation-System-with-Hallucination-Detection-Assistance)
-- **Interactive Web Interface:** [http://127.0.0.1:8000](http://127.0.0.1:8000)
-- **Interactive Swagger API Documentation:** [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
-- **ReDoc API Documentation:** [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
-- **System Architecture:** Detailed architecture diagram and agent specifications available at [`docs/M1_SYSTEM_ARCHITECTURE.md`](./docs/M1_SYSTEM_ARCHITECTURE.md).
-- **Tech Stack:** Comprehensive tech stack breakdown and specification available at [`docs/M1_TECH_STACK_AND_SPECIFICATION.md`](./docs/M1_TECH_STACK_AND_SPECIFICATION.md).
-- **Automated Testing & Validation:** 100% test pass rate across all modules verified by [`scripts/run_tests.py`](./scripts/run_tests.py).
-
+## Future Enhancements
+- Custom dataset upload support for extending the Reference Knowledge Base
+- Expanded benchmark datasets and pluggable LLM judge backends
