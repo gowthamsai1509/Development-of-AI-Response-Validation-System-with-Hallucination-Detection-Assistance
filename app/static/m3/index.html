@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Response Validation System | Milestone 3</title>
+  <link rel="stylesheet" href="/static/m3/style.css">
+</head>
+<body>
+  <div class="container">
+    <header class="top-header">
+      <div>
+        <span class="badge">Infosys Springboard — Milestone 3 Complete</span>
+        <h1>AI Response Validation &amp; Hallucination Detection</h1>
+        <p class="subtitle">Completeness Judge &bull; Weighted Verdict Agent (Pass / Needs Improvement / Fail) &bull; Per-Dimension Display &bull; CSV Batch Evaluation</p>
+      </div>
+      <div class="header-links">
+        <a href="/m1-m2" class="nav-pill" target="_blank">M1/M2 UI</a>
+        <a href="/docs" class="nav-pill" target="_blank">API Docs</a>
+      </div>
+    </header>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab-btn active" id="tabSingle" onclick="switchTab('single')">
+        Single Evaluation (Per-Dimension View)
+      </button>
+      <button class="tab-btn" id="tabBatch" onclick="switchTab('batch')">
+        Batch Evaluation Module (CSV Upload)
+      </button>
+    </nav>
+
+    <!-- ===================== TAB 1: SINGLE EVALUATION ===================== -->
+    <div id="panelSingle" class="tab-panel active">
+      <div class="grid-main">
+        <!-- Input Form -->
+        <section class="card">
+          <div class="card-title">
+            <span>Evaluation Input</span>
+            <span class="muted-small">Single Submission</span>
+          </div>
+
+          <div class="presets">
+            <span class="preset-label">Presets:</span>
+            <button type="button" class="btn-preset pass" onclick="loadPreset('pass')">Complete (Pass)</button>
+            <button type="button" class="btn-preset warn" onclick="loadPreset('partial')">Partial / Incomplete</button>
+            <button type="button" class="btn-preset warn" onclick="loadPreset('mixed')">Mixed Supported + Fake</button>
+            <button type="button" class="btn-preset fail" onclick="loadPreset('fail')">Hallucinated (Fail)</button>
+            <button type="button" class="btn-preset fail" onclick="loadPreset('offtopic')">Off-Topic (Fail)</button>
+          </div>
+
+          <form id="evalForm">
+            <div class="form-group">
+              <label for="question">Question / Prompt <span class="req">*</span></label>
+              <input type="text" id="question" required placeholder="e.g., Why is the sky blue during a clear day?">
+            </div>
+
+            <div class="form-group">
+              <label for="aiResponse">AI-Generated Response <span class="req">*</span></label>
+              <textarea id="aiResponse" rows="4" required placeholder="Paste the AI response to evaluate..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="referenceAnswer">Reference Answer <span class="opt">(Optional — preferred ground truth)</span></label>
+              <textarea id="referenceAnswer" rows="2" placeholder="Optional verified answer..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="sourceDocument">Source Document <span class="opt">(Optional — fallback context)</span></label>
+              <textarea id="sourceDocument" rows="2" placeholder="Optional source article or passage..."></textarea>
+            </div>
+
+            <button type="submit" id="submitBtn" class="btn-primary">
+              Run Full Milestone 3 Evaluation
+            </button>
+          </form>
+        </section>
+
+        <!-- Per-Dimension Results Display -->
+        <section class="card">
+          <div class="card-title">
+            <span>Per-Dimension Evaluation Results</span>
+            <span id="evalStatus" class="muted-small">Awaiting submission</span>
+          </div>
+
+          <div id="emptyPrompt" class="empty-state">
+            <p>Select a preset or submit a question and AI response to view all four agent scores, weighted verdict, flagged hallucinations, omissions, and supporting evidence.</p>
+          </div>
+
+          <div id="resultsContent" style="display: none;"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===================== TAB 2: BATCH EVALUATION ===================== -->
+    <div id="panelBatch" class="tab-panel">
+      <section class="card" style="margin-bottom: 20px;">
+        <div class="card-title">
+          <span>CSV Batch Evaluation Upload</span>
+          <a href="/api/m3/batch/sample-csv" class="btn-outline" download>Download Sample CSV</a>
+        </div>
+
+        <p class="help-text">
+          Upload a <code>.csv</code> file with columns:
+          <code>question</code> (required), <code>ai_response</code> (required),
+          <code>reference_answer</code> (optional), <code>source_document</code> (optional),
+          <code>response_id</code> (optional).
+          Invalid or malformed rows are flagged automatically without stopping the rest of the batch.
+        </p>
+
+        <form id="batchForm" class="batch-upload-bar">
+          <input type="file" id="csvFile" accept=".csv" required>
+          <button type="submit" id="batchBtn" class="btn-primary" style="width: auto; padding: 10px 24px;">
+            Upload &amp; Evaluate Batch
+          </button>
+        </form>
+
+        <div id="batchProgressWrap" style="display: none; margin-top: 14px;">
+          <div class="progress-header">
+            <span id="batchProgressText">Processing CSV batch...</span>
+            <span id="batchProgressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="batchProgressFill" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Batch Summary Stats -->
+      <div id="batchResultsWrap" style="display: none;">
+        <div class="stats-grid" id="batchStatsGrid"></div>
+
+        <section class="card">
+          <div class="card-title">
+            <span id="batchTableTitle">Batch Results</span>
+            <div class="filter-bar">
+              <select id="verdictFilter" onchange="renderBatchTable()">
+                <option value="ALL">All Verdicts</option>
+                <option value="Pass">Pass</option>
+                <option value="Needs Improvement">Needs Improvement</option>
+                <option value="Fail">Fail</option>
+                <option value="INVALID">Invalid Rows</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Response ID</th>
+                  <th>Question</th>
+                  <th>Relevance</th>
+                  <th>Accuracy</th>
+                  <th>Halluc. Risk</th>
+                  <th>Completeness</th>
+                  <th>Overall</th>
+                  <th>Verdict</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="batchTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Inspection Modal for Batch Rows -->
+  <div id="detailModal" class="modal-backdrop" style="display: none;" onclick="closeModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2 id="modalTitle">Evaluation Details</h2>
+        <button class="modal-close" onclick="hideModal()">&times;</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/static/m3/app.js"></script>
+</body>
+</html>
