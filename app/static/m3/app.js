@@ -197,7 +197,7 @@ document.getElementById("evalForm").addEventListener("submit", async (e) => {
   const btn = document.getElementById("submitBtn");
   const status = document.getElementById("evalStatus");
   btn.disabled = true;
-  btn.textContent = "Evaluating across 5 agents...";
+  btn.textContent = "Evaluating response...";
   status.textContent = "Running...";
 
   const payload = {
@@ -228,7 +228,7 @@ document.getElementById("evalForm").addEventListener("submit", async (e) => {
     status.textContent = "Error";
   } finally {
     btn.disabled = false;
-    btn.textContent = "Run Full Milestone 3 Evaluation";
+    btn.textContent = "Run Evaluation";
   }
 });
 

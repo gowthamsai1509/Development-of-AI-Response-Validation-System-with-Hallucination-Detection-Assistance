@@ -11,7 +11,7 @@ from app.schemas.milestone3 import BatchJobResponse, Milestone3EvaluationResult
 from app.agents.m3_orchestrator import Milestone3Orchestrator
 from app.services.batch_evaluator import BatchEvaluationService
 
-router = APIRouter(prefix="/api/m3", tags=["Milestone 3 - Completeness, Verdict & Batch"])
+router = APIRouter(prefix="/api/m3", tags=["Evaluation & Batch"])
 
 m3_orchestrator = Milestone3Orchestrator()
 batch_service = BatchEvaluationService(orchestrator=m3_orchestrator)
@@ -24,7 +24,7 @@ def evaluate_milestone3(
     db: Session = Depends(get_db),
 ):
     """
-    Executes full Milestone 3 evaluation pipeline:
+    Executes the complete multi-agent evaluation pipeline:
     Relevance + Accuracy + Hallucination Detection + Completeness + Weighted Verdict (Pass/Needs Improvement/Fail).
     """
     try:

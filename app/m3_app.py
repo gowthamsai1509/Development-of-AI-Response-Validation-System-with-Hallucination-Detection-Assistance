@@ -30,12 +30,12 @@ from app.api.routes_milestone3 import router as milestone3_router
 init_db()
 
 app = FastAPI(
-    title=f"{settings.PROJECT_NAME} (Milestone 3)",
-    version="3.0.0-milestone3",
+    title=settings.PROJECT_NAME,
+    version="1.0.0",
     description=(
-        "Complete AI Response Validation System with Completeness Judge, Weighted Verdict Agent "
-        "(Pass / Needs Improvement / Fail), Per-Dimension Results Display, and CSV Batch Evaluation Module. "
-        "Preserves all Milestone 1 & 2 endpoints unchanged."
+        "Automated AI Response Validation System with RAG-grounded multi-agent evaluation: "
+        "Relevance, Accuracy, claim-level Hallucination Detection, Completeness, "
+        "Weighted Verdict (Pass / Needs Improvement / Fail), and CSV Batch Evaluation."
     ),
 )
 # Starlette 1.x compatibility attribute for FastAPI 0.115
@@ -77,14 +77,15 @@ def health_check():
     return {
         "status": "healthy",
         "service": settings.PROJECT_NAME,
-        "version": "3.0.0-milestone3",
-        "features": [
-            "milestone1_knowledge_base_rag",
-            "milestone2_relevance_accuracy_hallucination_agents",
-            "milestone3_completeness_judge",
-            "milestone3_weighted_verdict_agent",
-            "milestone3_per_dimension_display",
-            "milestone3_csv_batch_evaluation",
+        "version": "1.0.0",
+        "capabilities": [
+            "rag_reference_knowledge_base",
+            "relevance_judge",
+            "accuracy_judge",
+            "claim_level_hallucination_detection",
+            "completeness_judge",
+            "weighted_verdict_engine",
+            "csv_batch_evaluation",
         ],
     }
 
