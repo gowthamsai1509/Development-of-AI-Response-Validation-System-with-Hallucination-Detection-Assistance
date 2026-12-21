@@ -101,7 +101,7 @@ class VerdictAgentM3:
             critical_failures.append(
                 "Factual contradiction detected: response directly conflicts with reference knowledge."
             )
-        if acc < 0.30:
+        if acc < 0.15 or (acc < 0.30 and hal >= 0.25):
             critical_failures.append(
                 f"Very low factual accuracy ({acc * 100:.0f}%): response is factually incorrect."
             )
