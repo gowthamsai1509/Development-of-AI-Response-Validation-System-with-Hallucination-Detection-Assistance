@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI Response Validation System</title>
-  <link rel="stylesheet" href="/static/m3/style.css?v=2">
+  <link rel="stylesheet" href="/static/m3/style.css?v=3">
 </head>
 <body>
   <div class="container">
@@ -12,7 +12,7 @@
       <div>
         <span class="badge">Multi-Agent RAG Evaluation Platform</span>
         <h1>AI Response Validation &amp; Hallucination Detection</h1>
-        <p class="subtitle">Relevance &bull; Accuracy &bull; Hallucination Detection &bull; Completeness &bull; Weighted Verdict &bull; Batch Evaluation</p>
+        <p class="subtitle">Relevance &bull; Accuracy &bull; Hallucination Detection &bull; Completeness &bull; Batch Evaluation &bull; Analytics &amp; PDF Reports</p>
       </div>
       <div class="header-links">
         <a href="/docs" class="nav-pill" target="_blank">API Docs</a>
@@ -23,10 +23,13 @@
     <!-- Main Navigation Tabs -->
     <nav class="tabs">
       <button class="tab-btn active" id="tabSingle" onclick="switchTab('single')">
-        Single Evaluation (Per-Dimension View)
+        Single Evaluation
       </button>
       <button class="tab-btn" id="tabBatch" onclick="switchTab('batch')">
-        Batch Evaluation Module (CSV Upload)
+        Batch Evaluation (CSV)
+      </button>
+      <button class="tab-btn" id="tabDashboard" onclick="switchTab('dashboard')">
+        Evaluation Dashboard &amp; Reports
       </button>
     </nav>
 
@@ -133,14 +136,17 @@
         <section class="card">
           <div class="card-title">
             <span id="batchTableTitle">Batch Results</span>
-            <div class="filter-bar">
-              <select id="verdictFilter" onchange="renderBatchTable()">
-                <option value="ALL">All Verdicts</option>
-                <option value="Pass">Pass</option>
-                <option value="Needs Improvement">Needs Improvement</option>
-                <option value="Fail">Fail</option>
-                <option value="INVALID">Invalid Rows</option>
-              </select>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button type="button" id="exportBatchPdfBtn" class="btn-outline" onclick="exportCurrentBatchPdf()" style="display:none;">Export PDF Report</button>
+              <div class="filter-bar">
+                <select id="verdictFilter" onchange="renderBatchTable()">
+                  <option value="ALL">All Verdicts</option>
+                  <option value="Pass">Pass</option>
+                  <option value="Needs Improvement">Needs Improvement</option>
+                  <option value="Fail">Fail</option>
+                  <option value="INVALID">Invalid Rows</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -166,9 +172,136 @@
         </section>
       </div>
     </div>
+
+    <!-- ===================== TAB 3: EVALUATION SCORING DASHBOARD ===================== -->
+    <div id="panelDashboard" class="tab-panel">
+      <section class="card" style="margin-bottom:18px;">
+        <div class="card-title">
+          <span>Evaluation Scoring Dashboard</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-outline" onclick="loadDashboard()">Refresh Data</button>
+            <button type="button" class="btn-primary" style="width:auto;padding:7px 16px;font-size:0.84rem;" onclick="exportDashboardPdf()">Export PDF Summary</button>
+          </div>
+        </div>
+
+        <div class="dash-filters">
+          <div>
+            <label for="dashVerdict">Verdict</label>
+            <select id="dashVerdict" onchange="loadDashboard()">
+              <option value="ALL">All Verdicts</option>
+              <option value="Pass">Pass</option>
+              <option value="Needs Improvement">Needs Improvement</option>
+              <option value="Fail">Fail</option>
+            </select>
+          </div>
+          <div>
+            <label for="dashBatch">Batch</label>
+            <select id="dashBatch" onchange="loadDashboard()">
+              <option value="ALL">All Batches + Single</option>
+            </select>
+          </div>
+          <div>
+            <label for="dashSystem">AI System</label>
+            <select id="dashSystem" onchange="loadDashboard()">
+              <option value="ALL">All AI Systems</option>
+            </select>
+          </div>
+          <div>
+            <label for="dashMinScore">Min Score</label>
+            <select id="dashMinScore" onchange="loadDashboard()">
+              <option value="">Any</option>
+              <option value="0.0">0%+</option>
+              <option value="0.5">50%+</option>
+              <option value="0.72">72%+</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;padding-bottom:6px;">
+            <label style="display:flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+              <input type="checkbox" id="dashHallOnly" onchange="loadDashboard()">
+              Hallucinated Only
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <div id="dashKpis" class="stats-grid"></div>
+
+      <div class="dash-chart-grid">
+        <section class="card">
+          <div class="card-title"><span>Average Dimension Scores</span></div>
+          <div id="dashAvgChart"></div>
+        </section>
+        <section class="card">
+          <div class="card-title"><span>Verdict Distribution</span></div>
+          <div id="dashVerdictChart"></div>
+          <div class="section-heading" style="margin-top:16px;">Top Recurring Evaluation Issues</div>
+          <div id="dashTopIssues"></div>
+        </section>
+      </div>
+
+      <div class="dash-chart-grid">
+        <section class="card">
+          <div class="card-title"><span>Score Distribution (Overall &amp; Dimensions)</span></div>
+          <div id="dashDistChart"></div>
+        </section>
+        <section class="card">
+          <div class="card-title"><span>Missing / Incomplete Information Distribution</span></div>
+          <div id="dashOmissionChart"></div>
+          <div class="section-heading" style="margin-top:16px;">Improvement Recommendations</div>
+          <ul id="dashRecommendations" class="dim-list"></ul>
+        </section>
+      </div>
+
+      <section class="card" style="margin-bottom:18px;">
+        <div class="card-title"><span>Batch Evaluation Trends &amp; AI System Comparison</span></div>
+        <div class="table-wrap" style="margin-bottom:14px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>AI System</th>
+                <th>Evaluated</th>
+                <th>Pass Rate</th>
+                <th>Needs Impr.</th>
+                <th>Fail</th>
+                <th>Halluc. Rate</th>
+                <th>Avg Rel</th>
+                <th>Avg Acc</th>
+                <th>Avg Com</th>
+                <th>Avg Overall</th>
+              </tr>
+            </thead>
+            <tbody id="dashSystemTable"></tbody>
+          </table>
+        </div>
+        <div id="dashTrendsChart"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><span>Drill-Down Evaluation Records</span><span id="dashRecordCount" class="muted-small"></span></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>AI System</th>
+                <th>Question</th>
+                <th>Rel</th>
+                <th>Acc</th>
+                <th>Hal</th>
+                <th>Com</th>
+                <th>Overall</th>
+                <th>Verdict</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="dashRecordsTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   </div>
 
-  <!-- Detail Inspection Modal for Batch Rows -->
+  <!-- Detail Inspection Modal for Batch & Dashboard Rows -->
   <div id="detailModal" class="modal-backdrop" style="display: none;" onclick="closeModal(event)">
     <div class="modal-card" onclick="event.stopPropagation()">
       <div class="modal-header">
@@ -179,6 +312,6 @@
     </div>
   </div>
 
-  <script src="/static/m3/app.js?v=2"></script>
+  <script src="/static/m3/app.js?v=3"></script>
 </body>
 </html>

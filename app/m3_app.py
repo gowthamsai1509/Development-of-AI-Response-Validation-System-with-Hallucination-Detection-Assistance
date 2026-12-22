@@ -25,6 +25,7 @@ from app.config import settings
 from app.database.connection import init_db
 from app.api import submission_router, evaluation_router, knowledge_base_router
 from app.api.routes_milestone3 import router as milestone3_router
+from app.api.routes_dashboard import router as dashboard_router
 
 # Ensure SQLite tables exist
 init_db()
@@ -53,8 +54,9 @@ app.include_router(submission_router)
 app.include_router(evaluation_router)
 app.include_router(knowledge_base_router)
 
-# Include new Milestone 3 router
+# Include new evaluation & batch router + analytics dashboard & PDF export router
 app.include_router(milestone3_router)
+app.include_router(dashboard_router)
 
 
 @app.get("/", include_in_schema=False)
@@ -86,6 +88,8 @@ def health_check():
             "completeness_judge",
             "weighted_verdict_engine",
             "csv_batch_evaluation",
+            "evaluation_scoring_dashboard",
+            "pdf_report_export",
         ],
     }
 

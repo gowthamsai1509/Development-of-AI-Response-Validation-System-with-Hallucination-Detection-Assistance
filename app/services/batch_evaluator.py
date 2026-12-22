@@ -29,6 +29,7 @@ HEADER_ALIASES = {
     "ai_response": ["ai_response", "response", "answer", "model_response", "generated_response", "ai_answer"],
     "reference_answer": ["reference_answer", "reference", "ground_truth", "expected_answer", "gold_answer"],
     "source_document": ["source_document", "source", "context", "document", "reference_material"],
+    "ai_system": ["ai_system", "model", "system", "source_model", "assistant"],
 }
 
 
