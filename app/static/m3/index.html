@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI Response Validation System</title>
-  <link rel="stylesheet" href="/static/m3/style.css?v=3">
+  <link rel="stylesheet" href="/static/m3/style.css?v=4">
 </head>
 <body>
   <div class="container">
@@ -43,15 +43,6 @@
             <span class="muted-small">Single Submission</span>
           </div>
 
-          <div class="presets">
-            <span class="preset-label">Presets:</span>
-            <button type="button" class="btn-preset pass" onclick="loadPreset('pass')">Complete (Pass)</button>
-            <button type="button" class="btn-preset warn" onclick="loadPreset('partial')">Partial / Incomplete</button>
-            <button type="button" class="btn-preset warn" onclick="loadPreset('mixed')">Mixed Supported + Fake</button>
-            <button type="button" class="btn-preset fail" onclick="loadPreset('fail')">Hallucinated (Fail)</button>
-            <button type="button" class="btn-preset fail" onclick="loadPreset('offtopic')">Off-Topic (Fail)</button>
-          </div>
-
           <form id="evalForm">
             <div class="form-group">
               <label for="question">Question / Prompt <span class="req">*</span></label>
@@ -87,7 +78,7 @@
           </div>
 
           <div id="emptyPrompt" class="empty-state">
-            <p>Select a preset or submit a question and AI response to view all four agent scores, weighted verdict, flagged hallucinations, omissions, and supporting evidence.</p>
+            <p>Submit a question and AI response to view all four agent scores, weighted verdict, flagged hallucinations, omissions, and supporting evidence.</p>
           </div>
 
           <div id="resultsContent" style="display: none;"></div>
@@ -312,6 +303,6 @@
     </div>
   </div>
 
-  <script src="/static/m3/app.js?v=3"></script>
+  <script src="/static/m3/app.js?v=4"></script>
 </body>
 </html>
