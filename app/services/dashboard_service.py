@@ -1,4 +1,5 @@
 import json
+import re
 from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -103,10 +104,18 @@ class DashboardAnalyticsService:
         records: List[Dict[str, Any]] = []
         seen_sub_ids = set()
 
-        # 1. Load batch records so batch_id, filename, and ai_system are preserved
+        # 1. Load batch records so batch_id, friendly name, and ai_system are preserved
+        batch_label_counts: Counter = Counter()
         for batch in self.load_batches():
             bid = batch.get("batch_id", "")
             fname = batch.get("filename", "")
+            base_label = self._friendly_batch_name(fname)
+            batch_label_counts[base_label] += 1
+            friendly_name = (
+                f"{base_label} #{batch_label_counts[base_label]}"
+                if batch_label_counts[base_label] > 1
+                else base_label
+            )
             ai_sys = batch.get("ai_system") or self._infer_ai_system(fname)
             for item in batch.get("results", []):
                 if item.get("status") != "EVALUATED":
@@ -116,7 +125,7 @@ class DashboardAnalyticsService:
                 if sub_id in seen_sub_ids:
                     continue
                 seen_sub_ids.add(sub_id)
-                records.append(self._normalize_batch_item(item, detail, bid, fname, ai_sys))
+                records.append(self._normalize_batch_item(item, detail, bid, friendly_name, ai_sys))
 
         # 2. Load standalone single evaluations from SQLite not already covered by a batch
         db_rows = db.query(EvaluationRecord).order_by(EvaluationRecord.created_at.desc()).all()
@@ -180,13 +189,42 @@ class DashboardAnalyticsService:
         return records
 
     @staticmethod
+    def _friendly_batch_name(filename: str) -> str:
+        low = (filename or "").lower()
+        if "alpha" in low:
+            return "System Alpha Evaluation"
+        if "beta" in low:
+            return "System Beta Evaluation"
+        if "batch_sample" in low:
+            return "Sample Benchmark Batch"
+        if "batch_large" in low:
+            return "Extended Benchmark Batch"
+        if "perf_50" in low:
+            return "Scalability Test (50 Rows)"
+        stem = Path(filename).stem if filename else "Evaluation Batch"
+        cleaned = re.sub(r"\bm[1-4][_\-\s]*", "", stem, flags=re.IGNORECASE)
+        cleaned = re.sub(r"\(\d+\)", "", cleaned)
+        cleaned = re.sub(r"[_\-]+", " ", cleaned).strip()
+        return cleaned.title() if cleaned else "Evaluation Batch"
+
+    @staticmethod
     def _infer_ai_system(filename: str) -> str:
         low = (filename or "").lower()
         if "alpha" in low:
             return "System Alpha (RAG Grounded)"
         if "beta" in low:
             return "System Beta (Baseline LLM)"
-        return Path(filename).stem if filename else "Batch Upload"
+        if "batch_sample" in low:
+            return "Benchmark Suite (Sample)"
+        if "batch_large" in low:
+            return "Benchmark Suite (Extended)"
+        if "perf_50" in low:
+            return "Performance Test Batch"
+        stem = Path(filename).stem if filename else "Custom Upload"
+        cleaned = re.sub(r"\bm[1-4][_\-\s]*", "", stem, flags=re.IGNORECASE)
+        cleaned = re.sub(r"\(\d+\)", "", cleaned)
+        cleaned = re.sub(r"[_\-]+", " ", cleaned).strip()
+        return cleaned.title() if cleaned else "Custom Upload"
 
     @staticmethod
     def _normalize_batch_item(
@@ -330,6 +368,7 @@ class DashboardAnalyticsService:
 
         # Trends across batches
         batch_trends: List[Dict[str, Any]] = []
+        trend_label_counts: Counter = Counter()
         for batch in self.load_batches():
             bid = batch.get("batch_id", "")
             fname = batch.get("filename", bid[:8])
@@ -337,10 +376,17 @@ class DashboardAnalyticsService:
             ev_rows = int(summary.get("evaluated_rows") or 0)
             if ev_rows == 0:
                 continue
+            base_label = self._friendly_batch_name(fname)
+            trend_label_counts[base_label] += 1
+            trend_label = (
+                f"{base_label} #{trend_label_counts[base_label]}"
+                if trend_label_counts[base_label] > 1
+                else base_label
+            )
             batch_trends.append(
                 {
                     "batch_id": bid,
-                    "label": fname,
+                    "label": trend_label,
                     "ai_system": self._infer_ai_system(fname),
                     "created_at": batch.get("created_at", ""),
                     "evaluated_rows": ev_rows,
